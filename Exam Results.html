@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <title>විභාග ප්‍රතිඵල පද්ධතිය</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; text-align: center; padding: 20px; }
+        #app { background: white; padding: 25px; border-radius: 15px; max-width: 500px; margin: auto; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h1 { color: #004a99; }
+        #timer { font-size: 18px; color: #d9534f; margin: 15px 0; font-weight: bold; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { background: #004a99; color: white; cursor: pointer; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #004a99; color: white; }
+        #adminPanel { display:none; margin-top:30px; padding:20px; border:2px dashed #004a99; background: #f0f8ff; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <h1>🎓 ප්‍රතිඵල පද්ධතිය</h1>
+    <div id="timer">ප්‍රතිඵල නිකුත් වීමට ඉතිරි කාලය: <span id="countdown">Loading...</span></div>
+    
+    <input type="text" id="indexNumber" placeholder="විභාග අංකය ඇතුළත් කරන්න">
+    <div style="text-align: left; margin: 10px 0;"><input type="checkbox" id="humanCheck"> මම මිනිසෙක් බව සහතික කරමි</div>
+    <button onclick="searchResult()">ප්‍රතිඵල ලබාගන්න</button>
+    
+    <div id="resultArea"></div>
+    <hr style="margin: 20px 0;">
+    <button onclick="showAdmin()" style="background:#555;">ඇඩ්මින් පැනල්</button>
+</div>
+
+<div id="adminPanel">
+    <h3>Admin පාලනය</h3>
+    <input type="text" id="aIndex" placeholder="සිසු අංකය">
+    <input type="text" id="aName" placeholder="සිසු නම">
+    <select id="aSubject">
+        <option value="ගණිතය">ගණිතය</option><option value="විද්‍යාව">විද්‍යාව</option>
+        <option value="සිංහල">සිංහල</option><option value="ඉංග්‍රීසි">ඉංග්‍රීසි</option>
+    </select>
+    <select id="aGrade">
+        <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+        <option value="S">S</option><option value="W">W</option>
+    </select>
+    <button onclick="saveData()">දත්ත සුරක්ෂිත කරන්න</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+<script>
+    // Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAM93CK69ssy4C3JivAuOZik5GL6y3xJpw",
+  authDomain: "exam-results-1edf2.firebaseapp.com",
+  projectId: "exam-results-1edf2",
+  storageBucket: "exam-results-1edf2.firebasestorage.app",
+  messagingSenderId: "461729861943",
+  appId: "1:461729861943:web:02e7b626b7b02d3dbb8ab2",
+  measurementId: "G-YVBB6SDQHC"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const targetDate = new Date("December 31, 2026 00:00:00").getTime();
+    setInterval(() => {
+        const diff = targetDate - new Date().getTime();
+        document.getElementById("countdown").innerText = Math.floor(diff / (1000 * 60 * 60 * 24)) + " දිනක්";
+    }, 1000);
+
+    function searchResult() {
+        if(!document.getElementById('humanCheck').checked) return alert("කරුණාකර සහතික කරන්න!");
+        const id = document.getElementById('indexNumber').value;
+        db.collection("results").doc(id).get().then(doc => {
+            if(doc.exists) {
+                const d = doc.data();
+                document.getElementById('resultArea').innerHTML = `<table><tr><th>විෂය</th><th>සාමාර්ථය</th></tr><tr><td>${d.subject}</td><td>${d.grade}</td></tr></table>`;
+            } else { alert("ප්‍රතිඵල හමු නොවීය!"); }
+        });
+    }
+
+    function showAdmin() { if(prompt("මුරපදය:") === "1234") document.getElementById('adminPanel').style.display = 'block'; }
+    function saveData() {
+        db.collection("results").doc(document.getElementById('aIndex').value).set({
+            subject: document.getElementById('aSubject').value,
+            grade: document.getElementById('aGrade').value
+        }).then(() => alert("සාර්ථකව සුරක්ෂිත කරන ලදී!"));
+    }
+</script>
+</body>
+</html>
